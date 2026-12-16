@@ -3,714 +3,107 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台灣消費者物價指數（CPI）與核心通膨分析｜經濟指標專題報告</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <title>臺灣消費者物價指數年增率｜第2組報告</title>
   <style>
-    :root {
-      --bg-outer: #1e242b;
-      --bg-slide: #f8fafc;
-      --card-bg: #ffffff;
-      --primary: #1e3a5f;
-      --accent: #d97706;
-      --accent-soft: #fef3c7;
-      --teal: #0f766e;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: var(--bg-outer);
+      background-color: #111827;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
       overflow: hidden;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     }
-
-    /* 嚴格維持 16:9 簡報視窗比例 */
-    .presentation-wrapper {
-      width: min(96vw, calc(96vh * 16 / 9));
-      height: min(96vh, calc(96vw * 9 / 16));
-      background-color: var(--bg-slide);
-      border-radius: 12px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+    .stage {
+      width: min(98vw, calc(98vh * 16 / 9));
+      height: min(98vh, calc(98vw * 9 / 16));
       position: relative;
+      background: #ffffff;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      border-radius: 8px;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
     }
-
-    .slide {
+    .slide-img {
       display: none;
       width: 100%;
       height: 100%;
-      padding: 3.2% 4.2% 5.5% 4.2%;
-      flex-direction: column;
-      justify-content: space-between;
-      animation: fadeIn 0.28s ease-out;
+      object-fit: contain;
     }
-
-    .slide.active {
-      display: flex;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0.4; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* 首頁（表頭首頁）樣式 */
-    .cover-slide {
-      background: linear-gradient(135deg, #162b47 0%, #244570 60%, #1d3557 100%);
-      color: #ffffff;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 6% 7%;
-    }
-
-    .cover-badge {
-      background: rgba(217, 119, 6, 0.22);
-      border: 1px solid #f59e0b;
-      color: #fcd34d;
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-size: clamp(0.8rem, 1.1vw, 1rem);
-      font-weight: 600;
-      letter-spacing: 1px;
-      margin-bottom: 1.4rem;
-    }
-
-    .cover-title {
-      font-size: clamp(1.8rem, 3.2vw, 3rem);
-      font-weight: 800;
-      line-height: 1.25;
-      margin-bottom: 1rem;
-    }
-
-    .cover-subtitle {
-      font-size: clamp(1rem, 1.4vw, 1.35rem);
-      color: #cbd5e1;
-      max-width: 82%;
-      line-height: 1.6;
-      margin-bottom: 2.6rem;
-    }
-
-    .cover-meta {
-      display: grid;
-      grid-template-columns: repeat(3, auto);
-      gap: 2.5rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
-      padding-top: 1.4rem;
-      font-size: clamp(0.85rem, 1.05vw, 1.05rem);
-      color: #e2e8f0;
-    }
-
-    .cover-meta span {
+    .slide-img.active {
       display: block;
-      font-size: 0.78em;
-      color: #94a3b8;
-      margin-bottom: 4px;
     }
-
-    /* 內頁頁首 */
-    .slide-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 0.75rem;
-      margin-bottom: 1rem;
-    }
-
-    .slide-tag {
-      font-size: clamp(0.72rem, 0.9vw, 0.85rem);
-      font-weight: 700;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin-bottom: 2px;
-    }
-
-    .slide-title {
-      font-size: clamp(1.25rem, 1.9vw, 1.8rem);
-      font-weight: 800;
-      color: var(--primary);
-    }
-
-    .slide-source {
-      font-size: clamp(0.7rem, 0.85vw, 0.82rem);
-      color: var(--text-muted);
-    }
-
-    /* 內容網格佈局 */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.2rem;
-      flex: 1;
-      min-height: 0;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.1rem;
-      flex: 1;
-      min-height: 0;
-    }
-
-    .grid-chart-left {
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 1.2rem;
-      flex: 1;
-      min-height: 0;
-    }
-
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.1rem 1.25rem;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .card h3 {
-      font-size: clamp(0.95rem, 1.2vw, 1.15rem);
-      color: var(--primary);
-      margin-bottom: 0.6rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .card p, .card li {
-      font-size: clamp(0.82rem, 1.02vw, 0.98rem);
-      color: var(--text-main);
-      line-height: 1.6;
-    }
-
-    .card ul {
-      padding-left: 1.2rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-    }
-
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.8rem;
-      margin-bottom: 0.8rem;
-    }
-
-    .kpi-box {
-      background: #f1f5f9;
-      border-left: 4px solid var(--primary);
-      padding: 0.65rem 0.85rem;
-      border-radius: 6px;
-    }
-
-    .kpi-box.accent {
-      border-left-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .kpi-label {
-      font-size: clamp(0.72rem, 0.85vw, 0.82rem);
-      color: var(--text-muted);
-    }
-
-    .kpi-value {
-      font-size: clamp(1.1rem, 1.55vw, 1.45rem);
-      font-weight: 800;
-      color: var(--primary);
-      margin-top: 2px;
-    }
-
-    .chart-container {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      min-height: 180px;
-    }
-
-    .highlight-box {
-      background: #f0f9ff;
-      border: 1px solid #bae6fd;
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
-      font-size: clamp(0.8rem, 0.96vw, 0.92rem);
-      color: #0c4a6e;
-      line-height: 1.5;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: clamp(0.78rem, 0.95vw, 0.92rem);
-    }
-
-    th, td {
-      padding: 0.6rem 0.75rem;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      background-color: #f1f5f9;
-      color: var(--primary);
-      font-weight: 700;
-    }
-
-    /* 底部控制列 */
     .controls {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 42px;
-      background: rgba(255, 255, 255, 0.92);
-      border-top: 1px solid var(--border);
+      position: fixed;
+      bottom: 14px;
+      right: 20px;
+      background: rgba(17, 24, 39, 0.75);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 0 2rem;
-      font-size: 0.85rem;
-      color: var(--text-muted);
+      gap: 10px;
+      font-size: 13px;
+      backdrop-filter: blur(4px);
     }
-
-    .nav-btns {
-      display: flex;
-      gap: 0.6rem;
-      align-items: center;
-    }
-
     button {
-      background: var(--primary);
+      background: rgba(255, 255, 255, 0.18);
       color: #fff;
       border: none;
-      padding: 5px 14px;
+      padding: 4px 10px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 0.82rem;
-      font-weight: 600;
-      transition: background 0.2s;
     }
-
-    button:hover {
-      background: #2b5285;
-    }
-
-    button:disabled {
-      background: #cbd5e1;
-      cursor: not-allowed;
-    }
+    button:hover { background: rgba(255, 255, 255, 0.35); }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
   </style>
 </head>
 <body>
 
-<div class="presentation-wrapper">
-
-  <!-- ==================== 第 0 頁：表頭首頁 ==================== -->
-  <section class="slide cover-slide active">
-    <div class="cover-badge">經濟指標專題分析｜16:9 網頁簡報</div>
-    <h1 class="cover-title">台灣消費者物價指數（CPI）<br>與核心通膨動態解讀</h1>
-    <p class="cover-subtitle">
-      從總體與核心 CPI 結構背離、市場預期落差成因，到基於基期效應與分類權重的下期通膨預測
-    </p>
-    <div class="cover-meta">
-      <div><span>報告主題指標</span>台灣 CPI 年增率 & 核心 CPI</div>
-      <div><span>課程與系級</span>淡江大學經濟學系（請修改）</div>
-      <div><span>報告組員</span>陳妤蓉（請填入學號與組員）</div>
-    </div>
-  </section>
-
-  <!-- ==================== 第 1 頁：指標定義與觀點對照 ==================== -->
-  <section class="slide">
-    <div class="slide-header">
-      <div>
-        <div class="slide-tag">Page 01 / 05｜指標定義與最新數據解讀</div>
-        <h2 class="slide-title">總體 CPI 與核心 CPI 結構背離：AI 與研究者觀點對照</h2>
-      </div>
-      <div class="slide-source">資料來源：行政院主計總處（請填入統計月份）</div>
-    </div>
-
-    <div class="kpi-row">
-      <div class="kpi-box">
-        <div class="kpi-label">最新總體 CPI 年增率（Headline）</div>
-        <div class="kpi-value">+1.85% <span style="font-size:0.65em;font-weight:500;">（可替換）</span></div>
-      </div>
-      <div class="kpi-box accent">
-        <div class="kpi-label">最新核心 CPI 年增率（Core）</div>
-        <div class="kpi-value">+1.62% <span style="font-size:0.65em;font-weight:500;">（可替換）</span></div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">央行通膨警戒參考線</div>
-        <div class="kpi-value">2.00%</div>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div>
-          <h3>🤖 AI 模型的數據解讀視角</h3>
-          <ul>
-            <li><strong>短期波動歸因：</strong>主要聚焦於食物類（蔬果受天候影響）與油料費等高波動項目的月度變化。</li>
-            <li><strong>表面數字判讀：</strong>若總體 CPI 回落至 2% 以下，AI 傾向判定整體通膨壓力已明顯降溫。</li>
-            <li><strong>分析盲點：</strong>較難區分「一次性供給衝擊」與「服務類價格黏著性」對家庭實質購買力的長期影響。</li>
-          </ul>
-        </div>
-        <div class="highlight-box">關鍵差異：AI 擅長快速彙整當期漲跌幅，但容易低估服務類剛性通膨。</div>
-      </div>
-
-      <div class="card">
-        <div>
-          <h3>📊 我們的經濟學觀察與核心觀點</h3>
-          <ul>
-            <li><strong>剔除短期雜訊：</strong>核心 CPI（排除蔬果及能源）更能反映內需消費與服務業薪資轉嫁的真實趨勢。</li>
-            <li><strong>結構性黏著現象：</strong>外食費、房租與醫療保健費用具有「向下僵固性」，即使原物料回跌仍難降價。</li>
-            <li><strong>體感通膨落差：</strong>高頻購買項目（如餐飲、日常用品）漲幅高於整體均值，解釋民眾體感與統計數據的落差。</li>
-          </ul>
-        </div>
-        <div class="highlight-box">結論：判斷貨幣政策動向應以「核心 CPI 趨勢」為核心，而非單看總體數字。</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 第 2 頁：歷史走勢視覺化 ==================== -->
-  <section class="slide">
-    <div class="slide-header">
-      <div>
-        <div class="slide-tag">Page 02 / 05｜近期走勢與結構拆解</div>
-        <h2 class="slide-title">近 12 個月台灣總體 CPI 與核心 CPI 年增率走勢</h2>
-      </div>
-      <div class="slide-source">單位：%（年增率 YoY）｜滑鼠移至折線可檢視各月數值</div>
-    </div>
-
-    <div class="grid-chart-left">
-      <div class="card">
-        <div class="chart-container">
-          <canvas id="cpiTrendChart"></canvas>
-        </div>
-      </div>
-
-      <div class="card">
-        <div>
-          <h3>📌 七大基本類權重與主要推手</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>分類項目</th>
-                <th>約略權重</th>
-                <th>近期動態特性</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>食物類</strong></td>
-                <td>~25.4%</td>
-                <td>受颱風豪雨與外食費帶動，波動最大</td>
-              </tr>
-              <tr>
-                <td><strong>居住類</strong></td>
-                <td>~24.2%</td>
-                <td>房租與電費調整形成溫和但持續支撐</td>
-              </tr>
-              <tr>
-                <td><strong>交通及通訊</strong></td>
-                <td>~14.4%</td>
-                <td>隨國際油價震盪，具季節性回落空間</td>
-              </tr>
-              <tr>
-                <td><strong>醫藥保健</strong></td>
-                <td>~4.8%</td>
-                <td>掛號費與自費醫療調漲，呈剛性上行</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="highlight-box">
-          口頭報告提示：可在此指出總體 CPI（深藍線）與核心 CPI（橘線）在颱風季或連假期間的剪刀差。
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 第 3 頁：市場預期落差與成因 ==================== -->
-  <section class="slide">
-    <div class="slide-header">
-      <div>
-        <div class="slide-tag">Page 03 / 05｜市場預期落差分析</div>
-        <h2 class="slide-title">實際公佈值 vs. 市場共識預期：落差從何而來？</h2>
-      </div>
-      <div class="slide-source">對照基準：路透 / 彭博市場調查共識預期 vs. 主計總處公佈值</div>
-    </div>
-
-    <div class="grid-3">
-      <div class="card">
-        <div>
-          <h3>1️⃣ 預期落差現況</h3>
-          <ul>
-            <li><strong>市場預期共識：</strong>多數機構預估當期 CPI 年增率約落在 <strong>2.00%</strong> 附近（請替換為你的實際數據）。</li>
-            <li><strong>實際公佈結果：</strong>實際數據低於（或高於）市場預期約 <strong>0.15 個百分點</strong>。</li>
-            <li><strong>金融市場反應：</strong>數據公布後，市場對央行升息／維持利率不變的預期隨之微調。</li>
-          </ul>
-        </div>
-        <div class="highlight-box">核心問題：為何專業機構的預測仍出現偏差？</div>
-      </div>
-
-      <div class="card">
-        <div>
-          <h3>2️⃣ 供給面與天候因子誤差</h3>
-          <ul>
-            <li><strong>農產品復耕速度：</strong>市場模型常以歷史平均估算災後菜價回穩時間，若實際復耕較快，食物類跌幅會超乎預期。</li>
-            <li><strong>國際能源與匯率遞延：</strong>新台幣匯率波動與中油緩漲機制，使終端油料費反映時間點與模型假設不同。</li>
-          </ul>
-        </div>
-        <div class="highlight-box">短期供給因子佔預期誤差的最大比重。</div>
-      </div>
-
-      <div class="card">
-        <div>
-          <h3>3️⃣ 服務類與促銷檔期效應</h3>
-          <ul>
-            <li><strong>旅遊與娛樂波動：</strong>連假效應與出國旅費統計時點差異，造成教養娛樂類月增率出現非線性跳動。</li>
-            <li><strong>零售促銷檔期：</strong>百貨週年慶與電商促銷折價幅度擴大，壓低衣著與耐久財項目表現。</li>
-          </ul>
-        </div>
-        <div class="highlight-box">結構面因素反映內需消費節奏的改變。</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 第 4 頁：下期預測方法與推理 ==================== -->
-  <section class="slide">
-    <div class="slide-header">
-      <div>
-        <div class="slide-tag">Page 04 / 05｜預測模型與經濟推理</div>
-        <h2 class="slide-title">下期 CPI 預測方法：基期效應拆解與由下而上加權法</h2>
-      </div>
-      <div class="slide-source">方法論：YoY Base-Effect Decomposition + Bottom-Up Weighting</div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div>
-          <h3>📐 步驟一：年增率（YoY）基期效應拆解</h3>
-          <p style="margin-bottom:0.6rem;">
-            年增率可近似拆解為「去年同期基期高低」與「當月環比動能（MoM）」的組合：
-          </p>
-          <div class="highlight-box" style="font-family: monospace; font-size: 0.95rem; margin-bottom: 0.7rem;">
-            CPI YoY<sub>t</sub> ≈ (1 + MoM<sub>t</sub>) × (1 + YoY<sub>t-1</sub>) / (1 + MoM<sub>t-12</sub>) - 1
-          </div>
-          <ul>
-            <li><strong>高基期保護（Base Effect）：</strong>若去年同月曾因颱風或節慶出現高基期，今年同月即使物價持平，年增率也會自然收斂。</li>
-            <li><strong>低基期推升：</strong>反之，若去年同月處於促銷低點，則會放大下期年增率讀數。</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="card">
-        <div>
-          <h3>⚖️ 步驟二：由下而上分類權重加總（Bottom-Up）</h3>
-          <ul>
-            <li><strong>食物類（權重 ~25.4%）：</strong>追蹤批發市場菜價與餐飲業定價，評估季節性回穩幅度。</li>
-            <li><strong>居住類（權重 ~24.2%）：</strong>房租指數具備高度自相關性（AR(1) 特徵），可穩定推估下月貢獻約 +0.45% ~ +0.55%。</li>
-            <li><strong>能源與交通（權重 ~14.4%）：</strong>依據近期國內浮動油價調整公告計算月變動率。</li>
-            <li><strong>其餘核心服務與商品（~36%）：</strong>維持溫和年增趨勢。</li>
-          </ul>
-        </div>
-        <div class="highlight-box">優勢：相較純時間序列模型，更能納入最新已知的油價與菜價高頻資訊。</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 第 5 頁：數據佐證與預測結論 ==================== -->
-  <section class="slide">
-    <div class="slide-header">
-      <div>
-        <div class="slide-tag">Page 05 / 05｜預測結果與數據佐證</div>
-        <h2 class="slide-title">下期台灣 CPI 預測區間與風險情境評估</h2>
-      </div>
-      <div class="slide-source">預測結果：下期總體 CPI 預估 +1.75%（區間 1.60% ~ 1.90%）</div>
-    </div>
-
-    <div class="grid-chart-left">
-      <div class="card">
-        <div class="chart-container">
-          <canvas id="forecastChart"></canvas>
-        </div>
-      </div>
-
-      <div class="card">
-        <div>
-          <h3>🎯 下期預測核心結論（可替換為你的最終數值）</h3>
-          <ul>
-            <li><strong>基準預測（Base Case）：</strong>預估下期總體 CPI 年增率為 <strong>+1.75%</strong>，核心 CPI 為 <strong>+1.60%</strong>，雙雙維持在 2% 警戒線之下。</li>
-            <li><strong>主要支撐證據 1（高頻價格）：</strong>批發果菜平均交易價較上月回落，抵銷外食費的溫和上漲。</li>
-            <li><strong>主要支撐證據 2（基期因素）：</strong>去年同期基期偏高，對年增率產生約 -0.15 個百分點的壓抑效果。</li>
-            <li><strong>上行風險提示：</strong>若近期出現異常天候或國際油價反彈，總體 CPI 可能上探 <strong>1.95%</strong>。</li>
-          </ul>
-        </div>
-        <div class="highlight-box">
-          總結：台灣通膨呈現「總體溫和可控、核心服務具黏性」格局，預期央行貨幣政策將維持穩健觀望。
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 底部導覽控制列 ==================== -->
-  <div class="controls">
-    <div id="slideIndicator">第 1 頁 / 共 6 頁（表頭首頁）</div>
-    <div style="font-size:0.78rem;">提示：可使用鍵盤左右方向鍵（← / →）切換簡報</div>
-    <div class="nav-btns">
-      <button id="prevBtn" onclick="changeSlide(-1)">← 上一頁</button>
-      <button id="nextBtn" onclick="changeSlide(1)">下一頁 →</button>
-    </div>
+  <div class="stage">
+    <img src="1.jpg" class="slide-img active" alt="第1頁" />
+    <img src="2.jpg" class="slide-img" alt="第2頁" />
+    <img src="3.jpg" class="slide-img" alt="第3頁" />
+    <img src="4.jpg" class="slide-img" alt="第4頁" />
+    <img src="5.jpg" class="slide-img" alt="第5頁" />
+    <img src="6.jpg" class="slide-img" alt="第6頁" />
+    <img src="7.jpg" class="slide-img" alt="第7頁" />
   </div>
 
-</div>
+  <div class="controls">
+    <button id="prevBtn" onclick="move(-1)">←</button>
+    <span id="pageText">1 / 7</span>
+    <button id="nextBtn" onclick="move(1)">→</button>
+  </div>
 
-<script>
-  // 簡報翻頁邏輯
-  const slides = document.querySelectorAll('.slide');
-  const indicator = document.getElementById('slideIndicator');
-  const prevBtn = document.getElementById('prevBtn');
-  const nextBtn = document.getElementById('nextBtn');
-  let currentSlide = 0;
+  <script>
+    const imgs = document.querySelectorAll('.slide-img');
+    const pageText = document.getElementById('pageText');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let idx = 0;
 
-  const slideNames = [
-    "表頭首頁",
-    "簡報 1：指標定義與觀點對照",
-    "簡報 2：歷史走勢視覺化",
-    "簡報 3：市場預期落差分析",
-    "簡報 4：下期預測方法與推理",
-    "簡報 5：數據佐證與預測結論"
-  ];
+    function render() {
+      imgs.forEach((img, i) => img.classList.toggle('active', i === idx));
+      pageText.textContent = `${idx + 1} / ${imgs.length}`;
+      prevBtn.disabled = idx === 0;
+      nextBtn.disabled = idx === imgs.length - 1;
+    }
 
-  function updateSlide() {
-    slides.forEach((s, idx) => {
-      s.classList.toggle('active', idx === currentSlide);
+    function move(step) {
+      if (idx + step >= 0 && idx + step < imgs.length) {
+        idx += step;
+        render();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') move(1);
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') move(-1);
     });
-    indicator.textContent = `第 ${currentSlide + 1} 頁 / 共 ${slides.length} 頁（${slideNames[currentSlide]}）`;
-    prevBtn.disabled = currentSlide === 0;
-    nextBtn.disabled = currentSlide === slides.length - 1;
-  }
 
-  function changeSlide(step) {
-    const target = currentSlide + step;
-    if (target >= 0 && target < slides.length) {
-      currentSlide = target;
-      updateSlide();
-    }
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
-    if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
-  });
-
-  updateSlide();
-
-  // ==================== 圖表 1：近 12 個月 CPI 與核心 CPI 走勢（請在此修改你的真實數據） ====================
-  const ctxTrend = document.getElementById('cpiTrendChart').getContext('2d');
-  new Chart(ctxTrend, {
-    type: 'line',
-    data: {
-      labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
-      datasets: [
-        {
-          label: '總體 CPI 年增率 (%)',
-          data: [2.10, 2.35, 2.15, 1.95, 2.24, 2.42, 2.52, 2.36, 1.82, 1.69, 2.08, 1.85], // <-- 替換為你的實際數列
-          borderColor: '#1e3a5f',
-          backgroundColor: 'rgba(30, 58, 95, 0.1)',
-          borderWidth: 3,
-          tension: 0.3,
-          fill: true,
-          pointRadius: 4
-        },
-        {
-          label: '核心 CPI 年增率 (%)',
-          data: [1.85, 2.10, 2.13, 1.81, 1.84, 1.83, 1.84, 1.80, 1.79, 1.64, 1.74, 1.62], // <-- 替換為你的實際數列
-          borderColor: '#d97706',
-          backgroundColor: 'transparent',
-          borderWidth: 3,
-          borderDash: [5, 4],
-          tension: 0.3,
-          pointRadius: 4
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        title: {
-          display: true,
-          text: '台灣總體 CPI vs. 核心 CPI 年增率走勢（範例數據，請替換）',
-          font: { size: 14, weight: 'bold' }
-        },
-        legend: { position: 'top' }
-      },
-      scales: {
-        y: {
-          beginAtZero: false,
-          min: 1.0,
-          max: 3.0,
-          ticks: { callback: (v) => v.toFixed(1) + '%' }
-        }
-      }
-    }
-  });
-
-  // ==================== 圖表 2：實際值、市場預期與下期預測對比（請在此修改你的真實數據） ====================
-  const ctxForecast = document.getElementById('forecastChart').getContext('2d');
-  new Chart(ctxForecast, {
-    type: 'bar',
-    data: {
-      labels: ['前兩期實際', '前期實際', '當期市場預期', '當期實際公佈', '下期基準預測'],
-      datasets: [
-        {
-          label: '總體 CPI 年增率 (%)',
-          data: [1.69, 2.08, 2.00, 1.85, 1.75], // <-- 替換為你的實際數列
-          backgroundColor: ['#64748b', '#64748b', '#94a3b8', '#1e3a5f', '#d97706'],
-          borderRadius: 6
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        title: {
-          display: true,
-          text: '實際公佈值、市場預期與下期預測對比（%）',
-          font: { size: 14, weight: 'bold' }
-        },
-        legend: { display: false }
-      },
-      scales: {
-        y: {
-          beginAtZero: true,
-          max: 2.8,
-          ticks: { callback: (v) => v.toFixed(1) + '%' }
-        }
-      }
-    }
-  });
-</script>
-
+    render();
+  </script>
 </body>
 </html>
